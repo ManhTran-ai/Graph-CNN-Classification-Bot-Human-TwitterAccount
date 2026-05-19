@@ -1,0 +1,52 @@
+# ================================================================
+# Graph CNN Bot Detection — Configuration
+# ================================================================
+
+data:
+  raw_path: "./data/raw"
+  processed_path: "./data/processed"
+  graph_path: "./data/graph"
+  test_size: 0.2
+  val_size: 0.2
+
+model:
+  type: "GAT"               # "GCN" hoặc "GAT"
+  bert_model: "bert-base-uncased"
+  bert_dim: 768
+  hidden_dim: 256
+  output_dim: 2              # 2 classes: bot/human
+  gat_heads: 8
+  dropout: 0.6
+  freeze_bert: true
+
+training:
+  epochs: 200
+  lr: 0.005
+  weight_decay: 0.0005
+  early_stopping_patience: 20
+  batch_size: 32             # cho BERT encoding
+  device: "cuda"              # hoặc "cpu"
+
+kaggle:
+  # Primary: Twitter Human-Bots Dataset (37,438 users, 20 features, human/bot labels)
+  # https://www.kaggle.com/datasets/danieltreiman/twitter-human-bots-dataset
+  dataset: "danieltreiman/twitter-human-bots-dataset"
+  # Fallback options (if primary is unavailable):
+  # - "charvijain27/detecting-twitter-bot-data"
+  # - "goyaladi/twitter-bot-detection-dataset"
+  api_key_path: "C:\\Users\\Manh Tran\\.kaggle\\kaggle.json"
+
+  # Dataset info:
+  # - File: twitter_human_bots_dataset.csv
+  # - Rows: 37,438 (25,013 human, 12,425 bot)
+  # - Label column: "account_type" (human/bot)
+  # - Text column: "description"
+  # - Numeric features: followers_count, friends_count, statuses_count, favourites_count, listed_count
+  # - Binary features: default_profile, default_profile_image, geo_enabled, verified
+  # - Derived: average_tweets_per_day, account_age_days
+  # NOTE: No explicit edge/relationship data — graph will be built via
+  #       content similarity (BERT embeddings) + behavioral clustering
+
+visualization:
+  save_plots: true
+  plot_path: "./outputs/plots"

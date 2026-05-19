@@ -1,0 +1,110 @@
+# ================================================================
+# Graph CNN Bot Detection — Main Configuration
+# ================================================================
+
+# Dataset
+dataset:
+  name: "twitter-bot-detection"
+  description: "Twitter Bot/Fake Account Detection using Graph Neural Networks"
+  # Kaggle dataset slug - please replace with your actual dataset
+  kaggle_slug: "danieltreiman/twitter-human-bots-dataset"
+  # Fallback options:
+  # - "charvijain27/detecting-twitter-bot-data"
+  # - "goyaladi/twitter-bot-detection-dataset"
+  #
+  # Dataset info:
+  # - File: twitter_human_bots_dataset.csv
+  # - Rows: 37,438 (25,013 human, 12,425 bot)
+  # - Label: "account_type" (human/bot)
+  # - Text: "description" field for BERT encoding
+  # - Features: followers, friends, statuses, favourites, listed, verified, etc.
+  # NOTE: No explicit edges — graph built via BERT similarity + behavioral clustering
+  raw_path: "./data/raw"
+  processed_path: "./data/processed"
+  graph_path: "./data/graph"
+
+# Kaggle API
+kaggle:
+  # Path to your kaggle.json (default location on Windows)
+  api_key_path: "C:\\Users\\Manh Tran\\.kaggle\\kaggle.json"
+  # On Linux/Mac: ~/.kaggle/kaggle.json
+  # On Windows: C:\\Users\\YourName\\.kaggle\\kaggle.json
+
+# Model Configuration
+model:
+  # Supported: "GCN", "GAT", "HybridGAT"
+  type: "HybridGAT"
+
+  # BERT text encoder
+  bert_model: "bert-base-uncased"
+  bert_dim: 768
+  bert_max_length: 128
+  freeze_bert: true  # Keep frozen during training for faster convergence
+
+  # GCN/GAT architecture
+  hidden_dim: 256
+  gat_heads: 8
+  dropout: 0.6
+
+  # Baseline GCN
+  gcn_hidden_dim: 256
+  gcn_dropout: 0.5
+
+# Training Configuration
+training:
+  epochs: 200
+  lr_gcn: 0.005
+  lr_gat: 0.002  # GAT uses lower LR due to attention mechanism
+  weight_decay: 0.0005  # 5e-4
+  early_stopping_patience: 20
+  lr_scheduler_patience: 10
+  lr_scheduler_factor: 0.5
+  min_lr: 0.00001
+
+  # BERT encoding
+  batch_size: 32
+
+  # Class imbalance handling
+  use_class_weights: true
+
+  # Device
+  device: "cuda"  # "cuda" or "cpu"
+
+  # Reproducibility
+  random_seed: 42
+
+# Feature Engineering
+features:
+  user_stats:
+    - followers_count
+    - friends_count
+    - statuses_count
+    - favourites_count
+    - listed_count
+    - verified
+  derived_features:
+    - log_followers
+    - log_friends
+    - log_statuses
+    - ff_ratio
+    - log_favorites
+    - log_listed
+
+# Train/Val/Test Split
+data_split:
+  train: 0.6
+  val: 0.2
+  test: 0.2
+
+# Visualization
+visualization:
+  save_plots: true
+  output_dir: "./outputs/plots"
+  plot_formats: ["png", "pdf"]
+  dpi: 150
+
+# Output
+output:
+  save_model: true
+  save_embeddings: true
+  save_results: true
