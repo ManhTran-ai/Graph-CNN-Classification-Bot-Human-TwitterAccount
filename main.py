@@ -351,7 +351,7 @@ def main():
         batch_size = config.get("training", {}).get("batch_size", 32)
         api_key = args.api_key or config.get("kaggle", {}).get("api_key_path")
     else:
-        dataset_slug = args.dataset or "m迟到pkaggle/twitter-user-propaganda-detection"
+        dataset_slug = args.dataset or "danieltreiman/twitter-human-bots-dataset"
         raw_path = "./data/raw"
         processed_path = "./data/processed"
         graph_path = "./data/graph"
